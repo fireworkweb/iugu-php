@@ -33,10 +33,14 @@ class Iugu_APIRequest
 
         list($response_body, $response_code) = $this->requestWithCURL($method, $url, $headers, $data);
 
-        error_log('IUGU - Requisição executada, Response Code: '.$response_code.', Response: '.$response_body);
-
         $response = json_decode($response_body);
         $jsonError = json_last_error();
+
+        $invoice_id = isset($response->invoice_id) ? $response->invoice_id : (isset($response->id) ? $response->id : 'N/A');
+        $status = isset($response->status) ? $response->status : 'N/A';
+
+        error_log('IUGU - Requisição executada, Invoice ID: '.$invoice_id.', Status: '.$status.', Response Code: '.$response_code);
+
         if(is_null($response) || $jsonError != JSON_ERROR_NONE)
         {
             switch($jsonError)
@@ -49,8 +53,7 @@ class Iugu_APIRequest
                 case JSON_ERROR_UTF8:           $error = 'Carateres UTF-8 malformados';         break;
                 default:                        $error = 'Erro desconhecido ('.$jsonError.')';  break;
             }
-            error_log('IUGU - Erro de parse do JSON: '.$error.
-                      ', Response code: '.$response_code.', Mensagem de erro: '.json_last_error_msg().', Response: '.$response_body);
+            error_log('IUGU - Erro de parse do JSON, Response Code: '.$response_code.', Response body size: '.strlen($response_body).' bytes');
             throw new IuguObjectNotFound($response_body);
         }
 
