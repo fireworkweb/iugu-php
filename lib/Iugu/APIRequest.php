@@ -53,7 +53,7 @@ class Iugu_APIRequest
                 case JSON_ERROR_UTF8:           $error = 'Carateres UTF-8 malformados';         break;
                 default:                        $error = 'Erro desconhecido ('.$jsonError.')';  break;
             }
-            error_log('IUGU - Erro de parse do JSON, Response Code: '.$response_code.', Response body size: '.strlen($response_body).' bytes');
+            error_log('IUGU - Erro de parse do JSON: '.$error.', Response Code: '.$response_code.', Response body size: '.strlen($response_body).' bytes');
             throw new IuguObjectNotFound($response_body);
         }
 
